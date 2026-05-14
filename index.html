@@ -1,0 +1,160 @@
+﻿<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Лаба 6 - Варіант 13</title>
+    <link rel="stylesheet" href="src/styles.css" />
+    <style>
+      html { scroll-behavior: smooth; }
+      .preview-section { scroll-margin-top: 96px; }
+      .preview-note { margin: 0 0 18px; color: #60706d; }
+      .section-spacer { margin-top: 24px; }
+      .empty-state { padding: 22px; border: 1px dashed #b9c8c3; border-radius: 8px; color: #60706d; background: #fff; }
+    </style>
+  </head>
+  <body>
+    <header class="app-header">
+      <a class="brand" href="#home" aria-label="Головна сторінка">
+        <span class="brand-mark">13</span>
+        <span><strong>Музична школа</strong><small>Лабораторна №6</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Основна навігація">
+        <a href="#home">Огляд</a>
+        <a href="#courses">Курси</a>
+        <a href="#schedule">Розклад</a>
+        <a href="#profile">Профіль</a>
+      </nav>
+    </header>
+
+    <main class="app-main">
+      <section id="home" class="page-grid home-grid preview-section">
+        <div class="panel hero-panel">
+          <span class="eyebrow">Варіант 13</span>
+          <h1>Музична школа</h1>
+          <p>SPA-застосунок для розкладу занять: маршрути Home, Courses, Schedule, Profile; store useScheduleStore; computed lessonsPerDay.</p>
+          <div class="hero-actions">
+            <a class="primary-button" href="#schedule">Відкрити розклад</a>
+            <a class="secondary-button" href="#courses">Переглянути курси</a>
+          </div>
+        </div>
+        <div class="metrics-grid" id="stats"></div>
+        <div class="panel week-panel">
+          <div class="section-heading"><span class="eyebrow">lessonsPerDay</span><h2>Заняття за днями</h2></div>
+          <div class="week-list" id="week"></div>
+        </div>
+        <div class="panel next-panel">
+          <div class="section-heading"><span class="eyebrow">Найближче заняття</span><h2 id="next-title"></h2></div>
+          <div id="next-card"></div>
+        </div>
+      </section>
+
+      <section id="courses" class="stack-page section-spacer preview-section">
+        <div class="page-title-row"><div><span class="eyebrow">Courses</span><h1>Курси музичної школи</h1></div><p id="course-count"></p></div>
+        <div class="course-grid" id="courses-grid"></div>
+      </section>
+
+      <section id="schedule" class="schedule-layout section-spacer preview-section">
+        <div class="schedule-main">
+          <div class="page-title-row">
+            <div><span class="eyebrow">Schedule</span><h1>Розклад занять</h1></div>
+            <input id="search" class="search-input" type="search" placeholder="Пошук за інструментом, викладачем або класом" />
+          </div>
+          <div class="day-tabs" id="day-tabs" role="tablist" aria-label="Фільтр за днем"></div>
+          <div class="lesson-grid" id="lessons"></div>
+        </div>
+        <aside class="panel form-panel">
+          <div class="section-heading"><span class="eyebrow">Нове заняття</span><h2>Додати до розкладу</h2></div>
+          <form class="lesson-form" id="lesson-form">
+            <label>Інструмент<input name="instrument" value="Флейта" required /></label>
+            <label>Викладач<input name="teacher" value="Наталія Верес" required /></label>
+            <label>День<select name="day" id="day-select"></select></label>
+            <label>Час<input name="time" type="time" value="14:30" required /></label>
+            <label>Кабінет<input name="room" value="Клас 1C" required /></label>
+            <label>Рівень<select name="level"><option>Початковий</option><option>Середній</option><option>Просунутий</option></select></label>
+            <label>Тривалість<input name="duration" min="30" step="5" type="number" value="45" /></label>
+            <label>Місця<input name="seats" min="1" type="number" value="4" /></label>
+            <button class="primary-button" type="submit">Додати</button>
+          </form>
+        </aside>
+      </section>
+
+      <section id="profile" class="profile-layout section-spacer preview-section">
+        <div class="panel profile-panel">
+          <span class="eyebrow">Profile</span><h1>Студент музичної школи</h1>
+          <p id="goal">Підготуватися до весняного концерту</p>
+          <div class="preference-list"><span>Понеділок</span><span>Середа</span><span>Субота</span></div>
+        </div>
+        <div class="panel">
+          <div class="section-heading"><span class="eyebrow">Налаштування</span><h2>Навчальний фокус</h2></div>
+          <form class="lesson-form" id="profile-form">
+            <label>Мета студента<textarea name="goal" rows="4">Підготуватися до весняного концерту</textarea></label>
+            <label>Улюблений інструмент<input name="instrument" value="Фортепіано" /></label>
+            <button class="primary-button" type="submit">Зберегти</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="section-heading"><span class="eyebrow">Обране</span><h2>Заняття студента</h2></div>
+          <div class="compact-list" id="favorites"></div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const days = ['Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота'];
+      let selectedDay = 'all';
+      let search = '';
+      let lessons = [
+        { id: 1, instrument: 'Фортепіано', teacher: 'Олена Мороз', day: 'Понеділок', time: '15:00', room: 'Клас 2A', level: 'Початковий', duration: 45, seats: 3, favorite: true },
+        { id: 2, instrument: 'Гітара', teacher: 'Андрій Литвин', day: 'Вівторок', time: '16:30', room: 'Студія 1', level: 'Середній', duration: 60, seats: 5, favorite: false },
+        { id: 3, instrument: 'Вокал', teacher: 'Марія Савчук', day: 'Середа', time: '17:15', room: 'Вокальна зала', level: 'Початковий', duration: 45, seats: 4, favorite: true },
+        { id: 4, instrument: 'Скрипка', teacher: 'Ірина Коваль', day: 'Четвер', time: '18:00', room: 'Клас 3B', level: 'Просунутий', duration: 60, seats: 2, favorite: false },
+        { id: 5, instrument: 'Барабани', teacher: 'Денис Романюк', day: 'Пʼятниця', time: '16:00', room: 'Ритм-зала', level: 'Середній', duration: 50, seats: 6, favorite: false },
+        { id: 6, instrument: 'Саксофон', teacher: 'Віктор Гнатюк', day: 'Субота', time: '12:00', room: 'Джазова кімната', level: 'Початковий', duration: 45, seats: 3, favorite: false }
+      ];
+      const $ = (id) => document.getElementById(id);
+      const byDay = () => Object.fromEntries(days.map(day => [day, lessons.filter(lesson => lesson.day === day)]));
+      const filtered = () => lessons.filter(lesson => (selectedDay === 'all' || lesson.day === selectedDay) && (!search || [lesson.instrument, lesson.teacher, lesson.room].some(value => value.toLowerCase().includes(search))));
+      const lessonCard = (lesson, compact = false) => `<article class="lesson-card ${compact ? 'compact' : ''}"><div class="lesson-card__topline"><span class="lesson-card__day">${lesson.day}</span><button class="icon-button" type="button" data-toggle="${lesson.id}">${lesson.favorite ? '★' : '☆'}</button></div><h3>${lesson.instrument}</h3><p>${lesson.teacher}</p><dl class="lesson-meta"><div><dt>Час</dt><dd>${lesson.time}</dd></div><div><dt>Клас</dt><dd>${lesson.room}</dd></div><div><dt>Рівень</dt><dd>${lesson.level}</dd></div><div><dt>Місця</dt><dd>${lesson.seats}</dd></div></dl>${compact ? '' : `<button class="text-button danger" type="button" data-remove="${lesson.id}">Видалити</button>`}</article>`;
+      function render() {
+        const grouped = byDay();
+        const stats = { total: lessons.length, seats: lessons.reduce((sum, item) => sum + item.seats, 0), minutes: lessons.reduce((sum, item) => sum + item.duration, 0), favorite: lessons.filter(item => item.favorite).length };
+        $('stats').innerHTML = [['занять', stats.total], ['вільних місць', stats.seats], ['хвилин на тиждень', stats.minutes], ['обраних', stats.favorite]].map(([label, value]) => `<article class="metric-card"><span>${value}</span><p>${label}</p></article>`).join('');
+        $('week').innerHTML = days.map(day => `<div class="week-row"><span>${day}</span><strong>${grouped[day].length}</strong></div>`).join('');
+        $('day-tabs').innerHTML = `<button class="${selectedDay === 'all' ? 'active' : ''}" data-day="all">Усі<span>${lessons.length}</span></button>` + days.map(day => `<button class="${selectedDay === day ? 'active' : ''}" data-day="${day}">${day.slice(0, 3)}<span>${grouped[day].length}</span></button>`).join('');
+        $('lessons').innerHTML = filtered().map(item => lessonCard(item)).join('') || '<div class="empty-state">За цим фільтром занять немає.</div>';
+        const next = lessons.slice().sort((a, b) => days.indexOf(a.day) - days.indexOf(b.day) || a.time.localeCompare(b.time))[0];
+        $('next-title').textContent = next.instrument;
+        $('next-card').innerHTML = lessonCard(next, true);
+        $('course-count').textContent = `${lessons.length} напрямів у поточному розкладі`;
+        $('courses-grid').innerHTML = lessons.map(course => `<article class="course-card"><span>${course.day}</span><h2>${course.instrument}</h2><p>${course.teacher}</p><dl class="course-meta"><div><dt>Рівень</dt><dd>${course.level}</dd></div><div><dt>Кабінет</dt><dd>${course.room}</dd></div><div><dt>Місця</dt><dd>${course.seats}</dd></div></dl></article>`).join('');
+        $('favorites').innerHTML = lessons.filter(item => item.favorite).map(item => `<div><strong>${item.instrument}</strong><span>${item.day}, ${item.time}</span></div>`).join('') || '<div><span>Поки немає обраних занять</span></div>';
+      }
+      $('day-select').innerHTML = days.map(day => `<option>${day}</option>`).join('');
+      document.addEventListener('click', event => {
+        const target = event.target.closest('[data-day], [data-toggle], [data-remove]');
+        if (!target) return;
+
+        const day = target.dataset.day;
+        const toggle = target.dataset.toggle;
+        const remove = target.dataset.remove;
+        if (day) selectedDay = day;
+        if (toggle) lessons = lessons.map(item => item.id === Number(toggle) ? { ...item, favorite: !item.favorite } : item);
+        if (remove) lessons = lessons.filter(item => item.id !== Number(remove));
+        render();
+      });
+      $('search').addEventListener('input', event => { search = event.target.value.trim().toLowerCase(); render(); });
+      $('lesson-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(event.target).entries());
+        lessons.push({ id: Date.now(), favorite: false, instrument: data.instrument, teacher: data.teacher, day: data.day, time: data.time, room: data.room, level: data.level, duration: Number(data.duration), seats: Number(data.seats) });
+        event.target.reset();
+        render();
+      });
+      $('profile-form').addEventListener('submit', event => { event.preventDefault(); $('goal').textContent = new FormData(event.target).get('goal'); });
+      render();
+    </script>
+  </body>
+</html>
+
+
